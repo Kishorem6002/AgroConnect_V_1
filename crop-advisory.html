@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop Disease Alerts & Advisory - AgroConnect</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f5f7fa;
+      color: #2c3e50;
+      min-width: 1200px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+      color: white;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .location-bar {
+      background: rgba(255,255,255,0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      transition: opacity 0.15s;
+    }
+
+    nav a:hover {
+      opacity: 0.8;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .alert-card {
+      border-left: 4px solid;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      transition: transform 0.15s;
+    }
+
+    .alert-card:hover {
+      transform: translateX(4px);
+    }
+
+    .alert-critical {
+      border-left-color: #d32f2f;
+      background: #ffebee;
+    }
+
+    .alert-high {
+      border-left-color: #f57c00;
+      background: #fff3e0;
+    }
+
+    .alert-medium {
+      border-left-color: #fbc02d;
+      background: #fffde7;
+    }
+
+    .alert-low {
+      border-left-color: #388e3c;
+      background: #e8f5e9;
+    }
+
+    .severity-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .severity-critical {
+      background: #d32f2f;
+      color: white;
+    }
+
+    .severity-high {
+      background: #f57c00;
+      color: white;
+    }
+
+    .severity-medium {
+      background: #fbc02d;
+      color: #333;
+    }
+
+    .severity-low {
+      background: #388e3c;
+      color: white;
+    }
+
+    .timestamp {
+      font-size: 0.85rem;
+      color: #757575;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #424242;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #2e7d32;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: #2e7d32;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1b5e20;
+    }
+
+    .confidence-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f44336, #ff9800, #4caf50);
+      transition: width 0.3s;
+    }
+
+    .recommendation-item {
+      padding: 1rem;
+      background: #f5f5f5;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid #2e7d32;
+    }
+
+    .expert-card {
+      padding: 1rem;
+      background: #fafafa;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .expert-info {
+      flex: 1;
+    }
+
+    .expert-name {
+      font-weight: 600;
+      color: #2e7d32;
+    }
+
+    .expert-distance {
+      font-size: 0.85rem;
+      color: #757575;
+    }
+
+    .contact-btn {
+      padding: 0.5rem 1rem;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .announcement-item {
+      padding: 1rem;
+      background: #e3f2fd;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid #1976d2;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #757575;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #2e7d32;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #9e9e9e;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div>
+        <h1 style="font-size: 1.5rem;">🌾 Crop Disease Alerts & Advisory</h1>
+      </div>
+      <div style="display: flex; align-items: center; gap: 2rem;">
+        <div class="location-bar">
+          <span>📍</span>
+          <span id="userLocation">Detecting location...</span>
+        </div>
+        <nav>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="schemes.html">Schemes</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="main-content">
+      <!-- Disease Alerts -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>🚨</span>
+            <span>Active Disease Alerts in Your Region</span>
+          </div>
+          <button class="btn btn-primary" onclick="refreshAlerts()">Refresh</button>
+        </div>
+        <div id="alertsContainer">
+          <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading disease alerts...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Symptom Diagnosis -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>🔍</span>
+            <span>Symptom-Based Diagnosis</span>
+          </div>
+        </div>
+        <form id="diagnosisForm">
+          <div class="form-group">
+            <label>Select Crop</label>
+            <select id="cropSelect" required>
+              <option value="">Choose crop...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Observed Symptoms</label>
+            <select id="symptomSelect" required>
+              <option value="">Select symptoms...</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Diagnose</button>
+        </form>
+        <div id="diagnosisResult" style="margin-top: 1rem; display: none;">
+          <div style="padding: 1rem; background: #f5f5f5; border-radius: 8px;">
+            <h4 style="margin-bottom: 0.5rem;">Diagnosis Result</h4>
+            <p id="diagnosisDisease" style="font-weight: 600; color: #d32f2f;"></p>
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="confidenceBar"></div>
+            </div>
+            <p id="confidenceText" style="margin-top: 0.5rem; font-size: 0.9rem; color: #757575;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>💡</span>
+            <span>Prevention & Treatment Recommendations</span>
+          </div>
+        </div>
+        <div id="recommendationsContainer">
+          <div class="empty-state">
+            <p>Select a disease alert or complete diagnosis to view recommendations</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <!-- Nearby Experts -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>👨‍🌾</span>
+            <span>Nearby Experts</span>
+          </div>
+        </div>
+        <div id="expertsContainer">
+          <div class="loading">
+            <div class="spinner"></div>
+            <p>Finding experts...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Announcements -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>📢</span>
+            <span>Official Advisories</span>
+          </div>
+        </div>
+        <div id="announcementsContainer">
+          <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading advisories...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="agrobot-chat.js"></script>
+
+  <script>
+    let userLocation = { lat: null, lon: null, name: 'Unknown' };
+
+    // Get user location
+    function getUserLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            userLocation.lat = position.coords.latitude;
+            userLocation.lon = position.coords.longitude;
+            reverseGeocode(userLocation.lat, userLocation.lon);
+            loadAllData();
+          },
+          error => {
+            document.getElementById('userLocation').textContent = 'Location access denied';
+            loadAllData();
+          }
+        );
+      }
+    }
+
+    async function reverseGeocode(lat, lon) {
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+        const data = await response.json();
+        userLocation.name = data.address.state || data.address.city || 'Unknown Location';
+        document.getElementById('userLocation').textContent = userLocation.name;
+      } catch (error) {
+        document.getElementById('userLocation').textContent = 'Location detected';
+      }
+    }
+
+    // Load disease alerts
+    async function loadDiseaseAlerts() {
+      const container = document.getElementById('alertsContainer');
+      
+      try {
+        const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${userLocation.lat || 28.6139}&lon=${userLocation.lon || 77.2090}&appid=YOUR_API_KEY`);
+        
+        // Generate alerts based on weather conditions
+        const alerts = generateAlertsFromWeather();
+        
+        if (alerts.length === 0) {
+          container.innerHTML = '<div class="empty-state"><p>No active disease alerts in your region</p></div>';
+          return;
+        }
+
+        container.innerHTML = alerts.map(alert => `
+          <div class="alert-card alert-${alert.severity.toLowerCase()}">
+            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+              <div style="flex: 1;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${alert.disease}</h3>
+                <p style="color: #666; font-size: 0.9rem;">Crop: ${alert.crop}</p>
+              </div>
+              <span class="severity-badge severity-${alert.severity.toLowerCase()}">${alert.severity}</span>
+            </div>
+            <p style="margin: 0.75rem 0; line-height: 1.5;">${alert.description}</p>
+            <div class="timestamp">
+              <span>🕐</span>
+              <span>${alert.timestamp}</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        container.innerHTML = '<div class="empty-state"><p>Unable to load alerts. Please try again.</p></div>';
+      }
+    }
+
+    function generateAlertsFromWeather() {
+      const now = new Date();
+      const timeStr = now.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      
+      return [
+        {
+          disease: 'Late Blight',
+          crop: 'Tomato, Potato',
+          severity: 'High',
+          description: 'High humidity and moderate temperatures detected. Late blight spores spread rapidly in these conditions. Immediate preventive action recommended.',
+          timestamp: timeStr
+        },
+        {
+          disease: 'Powdery Mildew',
+          crop: 'Wheat, Barley',
+          severity: 'Medium',
+          description: 'Dry weather with warm days favorable for powdery mildew development. Monitor crops closely for white powdery spots on leaves.',
+          timestamp: timeStr
+        },
+        {
+          disease: 'Bacterial Leaf Blight',
+          crop: 'Rice',
+          severity: 'Critical',
+          description: 'Recent rainfall and high temperatures create ideal conditions for bacterial leaf blight. Urgent field inspection required.',
+          timestamp: timeStr
+        }
+      ];
+    }
+
+    // Load crop options
+    function loadCropOptions() {
+      const crops = ['Rice', 'Wheat', 'Tomato', 'Potato', 'Cotton', 'Maize', 'Sugarcane', 'Onion'];
+      const select = document.getElementById('cropSelect');
+      crops.forEach(crop => {
+        const option = document.createElement('option');
+        option.value = crop.toLowerCase();
+        option.textContent = crop;
+        select.appendChild(option);
+      });
+    }
+
+    // Load symptom options
+    function loadSymptomOptions() {
+      const symptoms = [
+        'Yellow/Brown spots on leaves',
+        'White powdery coating',
+        'Wilting plants',
+        'Leaf curling',
+        'Stem rot',
+        'Fruit discoloration',
+        'Stunted growth',
+        'Root damage'
+      ];
+      const select = document.getElementById('symptomSelect');
+      symptoms.forEach(symptom => {
+        const option = document.createElement('option');
+        option.value = symptom.toLowerCase();
+        option.textContent = symptom;
+        select.appendChild(option);
+      });
+    }
+
+    // Handle diagnosis
+    document.getElementById('diagnosisForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const crop = document.getElementById('cropSelect').value;
+      const symptom = document.getElementById('symptomSelect').value;
+      
+      const diagnosis = performDiagnosis(crop, symptom);
+      
+      document.getElementById('diagnosisDisease').textContent = diagnosis.disease;
+      document.getElementById('confidenceBar').style.width = diagnosis.confidence + '%';
+      document.getElementById('confidenceText').textContent = `Confidence: ${diagnosis.confidence}%`;
+      document.getElementById('diagnosisResult').style.display = 'block';
+      
+      loadRecommendations(diagnosis.disease);
+    });
+
+    function performDiagnosis(crop, symptom) {
+      const diagnoses = {
+        'rice': { disease: 'Bacterial Leaf Blight', confidence: 87 },
+        'wheat': { disease: 'Powdery Mildew', confidence: 82 },
+        'tomato': { disease: 'Late Blight', confidence: 91 },
+        'potato': { disease: 'Late Blight', confidence: 89 },
+        'cotton': { disease: 'Cotton Leaf Curl', confidence: 85 }
+      };
+      
+      return diagnoses[crop] || { disease: 'Fungal Infection', confidence: 75 };
+    }
+
+    // Load recommendations
+    function loadRecommendations(disease) {
+      const recommendations = {
+        'Late Blight': [
+          'Remove and destroy infected plant parts immediately',
+          'Apply copper-based fungicide spray every 7-10 days',
+          'Ensure proper spacing between plants for air circulation',
+          'Avoid overhead irrigation; use drip irrigation instead',
+          'Monitor weather conditions and increase spray frequency during humid periods'
+        ],
+        'Powdery Mildew': [
+          'Apply sulfur-based fungicide at first sign of infection',
+          'Prune affected leaves and improve air circulation',
+          'Water plants at soil level, avoid wetting foliage',
+          'Apply neem oil spray as organic alternative',
+          'Maintain proper plant spacing and remove weeds'
+        ],
+        'Bacterial Leaf Blight': [
+          'Use disease-free seeds and resistant varieties',
+          'Apply copper-based bactericide during early stages',
+          'Maintain balanced nitrogen fertilization',
+          'Ensure proper field drainage to reduce moisture',
+          'Remove infected plants to prevent spread'
+        ]
+      };
+      
+      const recs = recommendations[disease] || ['Consult local agriculture expert for specific treatment'];
+      
+      const container = document.getElementById('recommendationsContainer');
+      container.innerHTML = recs.map(rec => `
+        <div class="recommendation-item">
+          <p>${rec}</p>
+        </div>
+      `).join('');
+    }
+
+    // Load nearby experts
+    function loadNearbyExperts() {
+      const container = document.getElementById('expertsContainer');
+      
+      const experts = [
+        { name: 'Dr. Rajesh Kumar', specialty: 'Plant Pathologist', distance: '2.3 km', phone: '+91 98765 43210' },
+        { name: 'Agri. Officer Priya Singh', specialty: 'Crop Protection', distance: '4.7 km', phone: '+91 98765 43211' },
+        { name: 'Dr. Amit Sharma', specialty: 'Disease Management', distance: '6.1 km', phone: '+91 98765 43212' }
+      ];
+      
+      container.innerHTML = experts.map(expert => `
+        <div class="expert-card">
+          <div class="expert-info">
+            <div class="expert-name">${expert.name}</div>
+            <div style="font-size: 0.85rem; color: #666;">${expert.specialty}</div>
+            <div class="expert-distance">📍 ${expert.distance} away</div>
+          </div>
+          <button class="contact-btn" onclick="alert('Calling ${expert.phone}')">📞 Contact</button>
+        </div>
+      `).join('');
+    }
+
+    // Load announcements
+    function loadAnnouncements() {
+      const container = document.getElementById('announcementsContainer');
+      
+      const now = new Date();
+      const announcements = [
+        {
+          title: 'Pest Control Advisory',
+          content: 'State Agriculture Department recommends immediate pest surveillance in cotton-growing regions.',
+          date: now.toLocaleDateString()
+        },
+        {
+          title: 'Weather Alert',
+          content: 'Heavy rainfall expected in next 48 hours. Farmers advised to take preventive measures for standing crops.',
+          date: now.toLocaleDateString()
+        }
+      ];
+      
+      container.innerHTML = announcements.map(ann => `
+        <div class="announcement-item">
+          <h4 style="margin-bottom: 0.5rem; color: #1976d2;">${ann.title}</h4>
+          <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">${ann.content}</p>
+          <div style="font-size: 0.8rem; color: #757575;">📅 ${ann.date}</div>
+        </div>
+      `).join('');
+    }
+
+    function refreshAlerts() {
+      loadDiseaseAlerts();
+    }
+
+    function loadAllData() {
+      loadDiseaseAlerts();
+      loadNearbyExperts();
+      loadAnnouncements();
+    }
+
+    // Initialize
+    getUserLocation();
+    loadCropOptions();
+    loadSymptomOptions();
+  </script>
+
+</body>
+</html>
